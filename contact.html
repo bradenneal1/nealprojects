@@ -75,16 +75,17 @@
           </div>
         </div>
 
-        <form class="inquiry-form" action="https://formsubmit.co/nealprojects@outlook.com" method="POST">
-          <input type="hidden" name="_subject" value="New Website Enquiry - Neal Projects" />
-          <input type="hidden" name="_template" value="table" />
-          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+        <form id="contact-form" class="inquiry-form" action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value="c76a3a53-f267-449a-8e0b-722c8295ac3e" />
+          <input type="hidden" name="subject" value="New Website Enquiry - Neal Projects" />
+          <input type="hidden" name="from_name" value="Neal Projects Website" />
+          <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off" />
 
           <h3 style="margin-bottom:0.5rem;">Send a Project Enquiry</h3>
           <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:1.5rem;">Share a few details about your site, timeline, or project goals to send a direct enquiry to Trevor.</p>
           <div class="form-group">
             <label for="inq-name">Your Name</label>
-            <input id="inq-name" name="Name" type="text" class="form-control" required placeholder="e.g. Sarah &amp; Mark" />
+            <input id="inq-name" name="name" type="text" class="form-control" required placeholder="e.g. Sarah &amp; Mark" />
           </div>
           <div class="form-group">
             <label for="inq-email">Your Email</label>
@@ -102,9 +103,10 @@
           </div>
           <div class="form-group">
             <label for="inq-msg">Project Details &amp; Site Location</label>
-            <textarea id="inq-msg" name="Message" rows="5" class="form-control" required placeholder="Tell us about your section, ideas, or questions..."></textarea>
+            <textarea id="inq-msg" name="message" rows="5" class="form-control" required placeholder="Tell us about your section, ideas, or questions..."></textarea>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Send Enquiry to Neal Projects</button>
+          <button id="submit-btn" type="submit" class="btn btn-primary" style="width:100%;">Send Enquiry to Neal Projects</button>
+          <p id="form-status" role="status" aria-live="polite" style="margin-top: 1rem; font-size: 0.95rem; font-weight: 500;"></p>
         </form>
       </div>
     </section>
@@ -162,5 +164,47 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script>
+    const form = document.getElementById('contact-form');
+    const status = document.getElementById('form-status');
+    const submitBtn = document.getElementById('submit-btn');
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      status.textContent = '';
+
+      const formData = new FormData(form);
+      const json = JSON.stringify(Object.fromEntries(formData));
+
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: json
+        });
+        const result = await response.json();
+
+        if (response.ok) {
+          status.style.color = '#1b5e20';
+          status.textContent = 'Thank you! Your enquiry has been sent to Trevor.';
+          form.reset();
+        } else {
+          status.style.color = '#b71c1c';
+          status.textContent = result.message || 'Something went wrong. Please email nealprojects@outlook.com directly.';
+        }
+      } catch (error) {
+        status.style.color = '#b71c1c';
+        status.textContent = 'Network error. Please email nealprojects@outlook.com directly.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Enquiry to Neal Projects';
+      }
+    });
+  </script>
 </body>
 </html>
